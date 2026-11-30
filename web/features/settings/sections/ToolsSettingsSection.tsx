@@ -70,19 +70,36 @@ type ToolSection = {
 
 // Display labels for capability-owned tool sections, keyed by the backend's
 // capability id. Falls back to the raw id for any unmapped capability.
-const CAPABILITY_LABELS: Record<string, { zh: string; en: string }> = {
-  solve: { zh: "深度解题", en: "Deep Solve" },
-  mastery: { zh: "精通路径", en: "Mastery Path" },
+// The name of the tool itself stays in English; these are section headings.
+const CAPABILITY_LABELS: Record<string, { zh: string; en: string; ar: string }> = {
+  solve: { zh: "深度解题", en: "Deep Solve", ar: "حل عميق" },
+  mastery: { zh: "精通路径", en: "Mastery Path", ar: "مسار الإتقان" },
+  creator: { zh: "创作者", en: "Creator", ar: "المنشئ" },
+  ima: { zh: "IMA 知识库", en: "IMA Knowledge Base", ar: "قاعدة معرفة IMA" },
+  immersive_reading: { zh: "沉浸式阅读", en: "Immersive Reading", ar: "القراءة الغامرة" },
+  marginnote4: { zh: "MarginNote 4", en: "MarginNote 4", ar: "MarginNote 4" },
+  notes: { zh: "笔记", en: "Notes", ar: "الملاحظات" },
+  obsidian: { zh: "Obsidian", en: "Obsidian", ar: "Obsidian" },
+  partner_authoring: { zh: "协作创作", en: "Partner Authoring", ar: "التأليف المشترك" },
+  partner_group: { zh: "协作群组", en: "Partner Group", ar: "المجموعة المشتركة" },
+  setup: { zh: "设置向导", en: "Setup", ar: "الإعداد" },
+  subagent: { zh: "子代理", en: "Subagent", ar: "وكيل فرعي" },
+  visualization_generation: { zh: "可视化生成", en: "Visualization", ar: "توليد التصورات" },
 };
 
 export default function ToolsSettingsPage() {
   const { t } = useTranslation();
   const { language, draftRevision } = useSettings();
   const hintLanguage = language === "zh" ? "zh" : "en";
+  // Backend prose arrives in English; translate it through the UI catalog.
+  // Tool/parameter names, aliases and types are identifiers and stay as-is.
+  const translate = useCallback(
+    (text: string) => (text ? t(text, { ns: "tools", defaultValue: text }) : text),
+    [t],
+  );
   const localizedHints = useCallback((tool: BuiltinTool): ToolHints => {
     const hints = tool.hints[language] ?? tool.hints[hintLanguage] ?? tool.hints.en;
     if (language === "en" || language === "zh" || tool.hints[language]) return hints;
-    const translate = (text: string) => text ? t(text, { defaultValue: text }) : text;
     return { ...hints,
       short_description: translate(hints.short_description),
       when_to_use: translate(hints.when_to_use),
@@ -91,7 +108,7 @@ export default function ToolsSettingsPage() {
       note: translate(hints.note),
       aliases: hints.aliases.map(alias => ({ ...alias, description: translate(alias.description) })),
     };
-  }, [language, hintLanguage, t]);
+  }, [language, hintLanguage, translate]);
   const [tools, setTools] = useState<BuiltinTool[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -178,7 +195,9 @@ export default function ToolsSettingsPage() {
     }
     for (const [cap, list] of capabilities) {
       const capLabel = CAPABILITY_LABELS[cap];
-      const label = capLabel ? (zh ? capLabel.zh : t(capLabel.en)) : cap;
+      const label = capLabel
+        ? ((capLabel as Record<string, string>)[language] ?? t(capLabel.en))
+        : t(cap, { defaultValue: cap });
       out.push({
         key: `cap:${cap}`,
         label: zh ? `${label} · 能力工具` : t("{{label}} · Capability Tools", { label }),
@@ -206,6 +225,7 @@ export default function ToolsSettingsPage() {
           const searchableText = [
             tool.name,
             tool.description,
+            translate(tool.description),
             ...tool.aliases,
             hints.short_description,
             hints.when_to_use,
@@ -226,6 +246,7 @@ export default function ToolsSettingsPage() {
               parameter.name,
               parameter.type,
               parameter.description,
+              translate(parameter.description),
               ...(parameter.enum ?? []),
             ]),
           ]
@@ -236,7 +257,7 @@ export default function ToolsSettingsPage() {
         }),
       }))
       .filter((section) => section.tools.length > 0);
-  }, [hintLanguage, localizedHints, query, sections]);
+  }, [hintLanguage, localizedHints, query, sections, translate]);
 
   const toggleExpanded = (name: string) => {
     setExpanded((prev) => {
@@ -414,7 +435,9 @@ export default function ToolsSettingsPage() {
                                     : "text-[var(--muted-foreground)]"
                                 }`}
                               >
-                                {hints.short_description || tool.description}
+                                {hints.short_description || (language === "zh"
+                                  ? tool.description
+                                  : translate(tool.description))}
                               </p>
                               {availability && !isComingSoon && (
                                 <p className="mt-1 text-[11.5px] leading-relaxed text-amber-700 dark:text-amber-300">
@@ -533,7 +556,7 @@ export default function ToolsSettingsPage() {
                                       </span>
                                       {p.description && (
                                         <span className="text-[12px] text-[var(--muted-foreground)]">
-                                          — {p.description}
+                                          — {translate(p.description)}
                                         </span>
                                       )}
                                     </li>

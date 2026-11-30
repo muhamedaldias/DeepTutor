@@ -86,4 +86,29 @@ describe("coupled RTL layout mirroring (source guards)", () => {
     expect(modern).toContain("margin-inline-start: auto");
     expect(modern).toContain("text-align: start");
   });
+
+  it("never reverses icon-first rows in RTL", () => {
+    // Navigation rows put the icon first in the DOM. In RTL the default row
+    // axis already starts at the physical right, so the icon sits at the
+    // reading edge and the label follows it to the left. row-reverse would
+    // send the icon to the far left and split it from its label.
+    const reversedRtlSelectors = [
+      ...modern.matchAll(/\[dir="rtl"\]\s*([^{}]+)\{([^}]*)\}/g),
+    ]
+      .filter(([, , body]) => /flex-direction:\s*row-reverse/.test(body))
+      .map(([, selector]) => selector.trim());
+
+    expect(reversedRtlSelectors).toEqual([]);
+  });
+
+  it("keeps the modules table aligned with logical properties", () => {
+    const panel = readFileSync(
+      join(process.cwd(), "components/settings/ModulesPanel.tsx"),
+      "utf8",
+    );
+    expect(panel).toContain("text-start");
+    expect(panel).toContain("pe-3");
+    expect(panel).not.toContain("text-left");
+    expect(panel).not.toMatch(/\bpr-\d/);
+  });
 });

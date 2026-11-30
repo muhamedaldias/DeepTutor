@@ -36,6 +36,31 @@ export default function LanguageScript() {
       if (supported.indexOf(lang) === -1) lang = 'en';
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+      // One-time shared sign-in link: accept a short-lived session token from
+      // the URL, store it as the app's session cookie, strip it from the
+      // address bar and reload so server-rendered pages see the session too.
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var token = params.get('dt_token');
+        var nextPath = params.get('next');
+        if (!token && nextPath && nextPath.indexOf('dt_token=') !== -1) {
+          var nested = new URLSearchParams(nextPath.split('?')[1] || '');
+          token = nested.get('dt_token');
+          nextPath = nextPath.split('?')[0];
+          params.set('next', nextPath);
+        }
+        if (token && /^[A-Za-z0-9._~+/-]+=*$/.test(token)) {
+          var previous = document.cookie.indexOf('dt_token=') !== -1;
+          document.cookie = 'dt_token=' + token + '; path=/; max-age=604800; SameSite=Lax';
+          params.delete('dt_token');
+          var cleaned = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+          window.history.replaceState(null, '', cleaned);
+          if (!previous) window.location.reload();
+        }
+      } catch (e) {
+        /* ignore malformed link tokens */
+      }
     })();
   `;
 

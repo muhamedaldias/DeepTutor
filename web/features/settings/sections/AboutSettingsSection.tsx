@@ -360,7 +360,10 @@ export default function AboutSettingsPage() {
               {status.release.name || t("What changed")}
             </div>
             <p className="max-w-2xl whitespace-pre-line text-[12.5px] leading-6 text-[var(--muted-foreground)]">
-              {status.release.excerpt}
+              {normalizeLanguage(i18n.language) === "ar" &&
+              status.release?.version?.replace(/^v/, "") === "1.7.4"
+                ? t("releaseNotes.v1_7_4.excerpt")
+                : status.release.excerpt}
             </p>
           </div>
         )}

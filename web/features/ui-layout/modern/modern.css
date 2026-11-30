@@ -133,10 +133,9 @@
    same column as the navigation rows above (8 + 4 + 6 = row padding 10 + 8). */
 .dt-session-section { padding: 0 4px; }
 .dt-navigation-row > svg { flex-shrink: 0; opacity: .8; }
-/* RTL: the label is the primary content and must start at the reading edge
-   (physical right); the decorative leading icon moves to the physical left.
-   row-reverse mirrors the whole row without touching LTR locales. */
-[dir="rtl"] .dt-navigation-row { flex-direction: row-reverse; }
+/* Navigation rows are icon-first in the DOM. The default row axis already
+   starts at the inline edge (physical right in RTL), so the icon sits at the
+   reading edge with its label immediately to the left. Do not mirror it. */
 .dt-navigation-row:hover, .dt-navigation-row.is-active { background: var(--accent); color: var(--foreground); }
 .dt-navigation-row.is-active { font-weight: 500; }
 .dt-navigation-empty { padding: 4px var(--dt-nav-pad-x); font-size: 11.5px; line-height: 1.7; color: var(--muted-foreground); }
@@ -197,7 +196,7 @@
 .dt-overview-row:hover, .dt-overview-row.is-active { background: var(--accent); }
 .dt-overview-row > a { display: flex; align-items: center; flex: 1; min-width: 0; min-height: var(--dt-nav-row); gap: var(--dt-nav-gap); padding: 6px var(--dt-nav-pad-x); font-size: var(--dt-nav-text); font-weight: 500; }
 .dt-overview-row > a > svg { flex-shrink: 0; opacity: .8; }
-[dir="rtl"] .dt-overview-row > a { flex-direction: row-reverse; text-align: right; }
+/* The overview link is icon-first as well; keep the default row order. */
 .dt-overview-row > a:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: 7px; }
 /* A shelf that opens on its lead entry keeps it clear of the bar above. */
 .dt-category-content > .dt-overview-row:first-child, .dt-category-content > div > .dt-overview-row:first-child { margin-top: 10px; }
@@ -780,10 +779,9 @@ main:has(.dt-page-bar[data-exact]) [data-page-header][data-level="1"]:not(:has(>
   display: flex; width: 100%; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px;
   text-align: start; transition: background-color 120ms;
 }
-/* Panel rows are icon-first in the DOM. In RTL the label must lead at the
-   reading edge (right) and the icon sits on the left. */
-[dir="rtl"] .dt-panel-row { flex-direction: row-reverse; }
-[dir="rtl"] .settings-nav-link { flex-direction: row-reverse; }
+/* Panel and settings links are icon-first too. In RTL the default row axis
+   places the icon at the reading edge (right) and the label to its left;
+   reversing the row would separate the pair across the sidebar. */
 a.dt-panel-row:hover, button.dt-panel-row:hover, .dt-panel-row[aria-pressed="true"] { background: rgb(var(--dt-ink, 55 53 47) / 0.045); }
 .dt-panel-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 .dt-panel-note { padding: 4px 10px 6px; font-size: 12.5px; line-height: 1.65; color: var(--muted-foreground); }
