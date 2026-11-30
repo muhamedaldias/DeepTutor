@@ -1,0 +1,90 @@
+name: Arabic Locale Quality
+
+# Verifies the Arabic (ar) UI locale: endonym, key parity, translation quality,
+# and that placeholder tokens are preserved. Also enforces formatting and lint.
+#
+# The Arabic quality test reads `locales/ar/app.json` relative to the working
+# directory, so it must run from the web root (it will pick up the source
+# `locales/ar/app.json`, which is the file the app loads at runtime).
+
+on:
+  pull_request:
+    paths:
+      - 'web/locales/ar/**'
+      - 'web/dist/node-tests/tests/arabic-locale-quality.test.js'
+      - '.github/workflows/arabic-locale-quality.yml'
+  push:
+    branches:
+      - feat/mcp-agent-bridge
+    paths:
+      - 'web/locales/ar/**'
+      - 'web/dist/node-tests/tests/arabic-locale-quality.test.js'
+      - '.github/workflows/arabic-locale-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arabic-locale-quality:
+    name: Arabic locale quality + formatting
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci --legacy-peer-deps
+
+      - name: Arabic locale quality test
+        working-directory: web
+        run: |
+          # Runs from the web root so `findLocalesRoot` picks up the source
+          # `locales/ar/app.json` (the file the app loads at runtime).
+          node dist/node-tests/tests/arabic-locale-quality.test.js
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ruff format check
+        run: python -m ruff format --check web
+
+      - name: Ruff lint
+        run: python -m ruff check web
+
+  web-tests:
+    name: Web Node Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci --legacy-peer-deps
+
+      - name: Run complete deterministic frontend gate
+        working-directory: web
+        run: npm run check
