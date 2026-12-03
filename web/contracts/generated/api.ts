@@ -15125,7 +15125,8 @@ export interface components {
         | "tr"
         | "it"
         | "hu"
-        | "ko";
+        | "ko"
+        | "ar";
     };
     /** LearnerOverrideRequest */
     readonly LearnerOverrideRequest: {
@@ -18615,6 +18616,7 @@ export interface components {
             | "it"
             | "hu"
             | "ko"
+            | "ar"
           )
         | null;
       /** Response Language */

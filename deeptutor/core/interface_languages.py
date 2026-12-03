@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Literal, cast, get_args
 
 UiLanguage = Literal[
-    "en", "zh", "zh-tw", "fr", "de", "uk", "pl", "pt", "vi", "ja", "tr", "it", "hu", "ko"
+    "en", "zh", "zh-tw", "fr", "de", "uk", "pl", "pt", "vi", "ja", "tr", "it", "hu", "ko", "ar"
 ]
 SUPPORTED_UI_LANGUAGES: tuple[str, ...] = get_args(UiLanguage)
 
@@ -49,6 +49,9 @@ _ALIASES = {
     "magyar": "hu",
     "korean": "ko",
     "한국어": "ko",
+    "arabic": "ar",
+    "العربية": "ar",
+    "arabi": "ar",
 }
 
 

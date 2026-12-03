@@ -29,6 +29,8 @@ def _parse_language(language: str | None) -> str:
         return "it"
     if raw.replace("_", "-").split("-", 1)[0] == "hu" or raw in {"hungarian", "magyar"}:
         return "hu"
+    if raw.replace("_", "-").split("-", 1)[0] == "ar" or raw in {"arabic", "العربية"}:
+        return "ar"
     return "en"
 
 
@@ -226,6 +228,45 @@ _MESSAGES: dict[str, dict[str, str]] = {
         "sandbox.command_blocked": "Error: command blocked by safety guard (dangerous pattern).",
         "sandbox.disabled_for_account": "Code execution is disabled for your account.",
         "sandbox.no_backend": "no sandbox backend available",
+    },
+    "ar": {
+        "api.content_required": "المحتوى مطلوب",
+        "api.invalid_channels_config": "إعدادات القنوات غير صالحة",
+        "api.partner_already_exists": "الشريك '{name}' موجود بالفعل",
+        "api.partner_not_found": "الشريك غير موجود",
+        "api.partner_not_found_or_not_running": "الشريك غير موجود أو لا يعمل",
+        "api.partner_not_running": "الشريك لا يعمل",
+        "api.partner_stopped_start_required": "الشريك متوقف. شغّله قبل بدء المحادثة.",
+        "api.persona_already_exists": "الشخصية موجودة بالفعل: {name}",
+        "api.persona_name_required": "اسم الشخصية مطلوب",
+        "api.persona_not_found": "الشخصية غير موجودة: {name}",
+        "api.soul_already_exists": "الروح '{name}' موجودة بالفعل",
+        "api.soul_content_empty": "محتوى الروح المخصص فارغ",
+        "api.soul_library_not_found": "الروح '{name}' غير موجودة في المكتبة",
+        "api.soul_not_found": "الروح غير موجودة",
+        "api.tool_not_found": "الأداة '{name}' غير موجودة",
+        "cli_apps.abi_mismatch": "تم تثبيت تطبيق CLI {app!r} لإصدار {installed} لكن بيئة التشغيل هذه إصدارها {current}. يحتاج المسؤول إلى إعادة تثبيته.",
+        "cli_apps.args_required": "{tool} يحتاج إلى مصفوفة 'args' — وسيط سطر أوامر واحد لكل عنصر.",
+        "cli_apps.entry_admin_only": "تُثبّت تطبيقات CLI من قبل المسؤول؛ اطلب من مسؤولك إضافة هذا التطبيق.",
+        "cli_apps.install_in_progress": "هذا التطبيق قيد التثبيت بالفعل.",
+        "cli_apps.not_in_catalog": "لا يوجد تطبيق CLI باسم {id!r} في الكتالوج.",
+        "cli_apps.not_installed": "تطبيق CLI {app!r} لم يعد مثبّتًا في هذا النشر.",
+        "cli_apps.still_running": "{app} ما زال قيد التشغيل ({seconds} ثانية)",
+        "mcp.configure_command_or_url": "الخادم {name!r}: اضبط إما أمرًا (stdio) أو رابطًا (url).",
+        "mcp.configure_before_testing": "اضبط أمرًا (stdio) أو رابطًا (url) قبل الاختبار.",
+        "mcp.server_error": "الخادم {name!r}: {error}",
+        "mcp.server_missing": "لا يوجد خادم باسم {name!r} في قائمتك.",
+        "mcp.not_oauth": "هذا الخادم لا يستخدم OAuth؛ أعطه بيانات اعتماد بدلًا من ذلك.",
+        "mcp.oauth_callback_incomplete": "كان رد التفويض غير مكتمل.",
+        "mcp.oauth_callback_unknown": "انتهت صلاحية هذا التفويض أو اكتمل مسبقًا. ابدأه من جديد.",
+        "mcp.oauth_done": "تم التفويض. يمكنك إغلاق هذا التبويب.",
+        "mcp.oauth_failed": "فشل التفويض.",
+        "mcp.catalog_entry_missing": "لا توجد خدمة MCP باسم {id!r} في الكتالوج.",
+        "mcp.entry_admin_only": "هذه الخدمة تعمل كأمر محلي ولا يمكن إضافتها إلا من قبل المسؤول.",
+        "mcp.tool_not_available": "هذه الأداة غير متاحة في هذه المحادثة. لا يمكن استدعاء سوى الأدوات المذكورة في التوجيه.",
+        "sandbox.command_blocked": "خطأ: تم حظر الأمر بواسطة حاجز الأمان (نمط خطير).",
+        "sandbox.disabled_for_account": "تنفيذ الشيفرة معطّل لحسابك.",
+        "sandbox.no_backend": "لا تتوفر بيئة تنفيذ معزولة (sandbox)",
     },
     "zh": {
         "api.content_required": "content 不能为空",

@@ -19,6 +19,19 @@ import {
 //   (`I18nProvider`)."
 initI18n();
 
+/** Arabic is the only RTL interface locale. */
+export function documentDirection(language: AppLanguage | string): "rtl" | "ltr" {
+  return normalizeLanguage(language) === "ar" ? "rtl" : "ltr";
+}
+
+// LTR fragments must not inherit RTL direction from an Arabic ancestor.
+const RTL_LTR_ISOLATION_CSS = `
+[dir="rtl"] :is(code, kbd, samp, pre, .katex, .katex-display, [dir="ltr"], a[href^="http"], a[href^="mailto:"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+`;
+
 export function I18nProvider({
   language,
   enabled = true,
@@ -29,6 +42,7 @@ export function I18nProvider({
   children: React.ReactNode;
 }) {
   const nextLang = normalizeLanguage(language);
+  const isRtl = documentDirection(nextLang) === "rtl";
   const [readyLanguage, setReadyLanguage] = useState<AppLanguage | null>(() =>
     enabled &&
     i18n.language === nextLang &&
@@ -48,12 +62,13 @@ export function I18nProvider({
       if (cancelled) return;
       // Keep <html lang="..."> in sync for accessibility & Intl defaults.
       document.documentElement.lang = nextLang;
+      document.documentElement.dir = isRtl ? "rtl" : "ltr";
       setReadyLanguage(nextLang);
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled, nextLang]);
+  }, [enabled, nextLang, isRtl]);
 
   if (!enabled || readyLanguage !== nextLang) {
     return (
@@ -64,5 +79,12 @@ export function I18nProvider({
       />
     );
   }
-  return children;
+  return isRtl ? (
+    <>
+      <style data-deeptutor-rtl>{RTL_LTR_ISOLATION_CSS}</style>
+      {children}
+    </>
+  ) : (
+    children
+  );
 }
