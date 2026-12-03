@@ -564,6 +564,43 @@
     sans-serif;
 }
 
+/* ─── Prose: Arabic stacks ───
+   Arabic was the one interface locale with no stack of its own, so it fell
+   through Geist/Lora and the Simplified Chinese faces to whatever generic
+   ``sans-serif`` the OS offered — headless Linux resolved that to FreeMono,
+   a monospace face, and Arabic prose rendered like code. Geist and Lora have
+   no Arabic glyphs, so naming the Arabic faces after them keeps Latin on
+   Geist/Lora while Arabic takes the region-correct family. Segoe UI is listed
+   for Windows (it carries Arabic since Vista) and GeezaPro for macOS; the Noto
+   families cover Android and Linux. Tahoma and Arial are the last-resort
+   Windows faces that still have Arabic coverage. */
+.prose:lang(ar),
+.font-serif:lang(ar) {
+  font-family:
+    var(--font-serif),
+    'Noto Naskh Arabic',
+    'Noto Serif Arabic',
+    'GeezaPro',
+    'Traditional Arabic',
+    'Segoe UI',
+    'Tahoma',
+    serif;
+}
+
+.prose:lang(ar) :is(h1, h2, h3, h4, h5, h6),
+.font-sans:lang(ar) {
+  font-family:
+    var(--font-sans),
+    'GeezaPro',
+    'Segoe UI',
+    'Noto Sans Arabic',
+    'Noto Naskh Arabic',
+    'Tahoma',
+    'Arial',
+    system-ui,
+    sans-serif;
+}
+
 .prose pre {
   @apply rounded-lg p-4 overflow-x-auto my-4;
   background: #292524;

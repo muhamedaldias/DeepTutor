@@ -128,3 +128,30 @@ test("Traditional Chinese is registered as a first-class UI locale and uses zh-T
     new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(date),
   );
 });
+
+test("Arabic is a first-class UI locale and uses Arabic formatting", () => {
+  assert.equal(isAppLanguage("ar"), true);
+  for (const raw of ["ar", "ar-SA", "ar_EG", "Arabic", "العربية"]) {
+    assert.equal(normalizeLanguage(raw), "ar");
+  }
+  // Arabic must not fall through to en-US: that rendered "Dec 3, 2026" inside
+  // an otherwise Arabic settings page, and silently forced Latin digits.
+  assert.equal(getLocale("ar"), "ar");
+  const date = new Date("2026-03-05T14:05:00Z");
+  for (const options of [
+    { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" },
+    { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" },
+    { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" },
+  ] satisfies Intl.DateTimeFormatOptions[]) {
+    assert.equal(
+      formatDate(date, "ar", options),
+      new Intl.DateTimeFormat("ar", options).format(date),
+    );
+  }
+  assert.equal(
+    formatTime(date, "ar", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }),
+    new Intl.DateTimeFormat("ar", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(date),
+  );
+  // Arabic is RTL; the interface must be able to tell.
+  assert.equal(/[\u0600-\u06FF]/.test(formatDate(date, "ar", { month: "long", timeZone: "UTC" })), true);
+});
