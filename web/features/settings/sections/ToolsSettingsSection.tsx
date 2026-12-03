@@ -79,19 +79,29 @@ export default function ToolsSettingsPage() {
   const { t } = useTranslation();
   const { language, draftRevision } = useSettings();
   const hintLanguage = language === "zh" ? "zh" : "en";
+  // The backend ships hints and parameter descriptions in ``en``/``zh`` only.
+  // Every other locale reads the English text and looks it up as a catalog key,
+  // so a translated catalog entry is all it takes to localize a tool listing.
+  const translateDetail = useCallback(
+    (text: string) => {
+      if (!text) return text;
+      if (language === "en" || language === "zh") return text;
+      return t(text, { defaultValue: text });
+    },
+    [language, t],
+  );
   const localizedHints = useCallback((tool: BuiltinTool): ToolHints => {
     const hints = tool.hints[language] ?? tool.hints[hintLanguage] ?? tool.hints.en;
     if (language === "en" || language === "zh" || tool.hints[language]) return hints;
-    const translate = (text: string) => text ? t(text, { defaultValue: text }) : text;
     return { ...hints,
-      short_description: translate(hints.short_description),
-      when_to_use: translate(hints.when_to_use),
-      input_format: translate(hints.input_format),
-      guideline: translate(hints.guideline),
-      note: translate(hints.note),
-      aliases: hints.aliases.map(alias => ({ ...alias, description: translate(alias.description) })),
+      short_description: translateDetail(hints.short_description),
+      when_to_use: translateDetail(hints.when_to_use),
+      input_format: translateDetail(hints.input_format),
+      guideline: translateDetail(hints.guideline),
+      note: translateDetail(hints.note),
+      aliases: hints.aliases.map(alias => ({ ...alias, description: translateDetail(alias.description) })),
     };
-  }, [language, hintLanguage, t]);
+  }, [language, hintLanguage, translateDetail]);
   const [tools, setTools] = useState<BuiltinTool[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -173,7 +183,7 @@ export default function ToolsSettingsPage() {
     }
     for (const [cap, list] of capabilities) {
       const capLabel = CAPABILITY_LABELS[cap];
-      const label = capLabel ? t(capLabel.en) : cap;
+      const label = capLabel ? t(capLabel.en) : t(cap, { defaultValue: cap });
       out.push({
         key: `cap:${cap}`,
         label: t("{{label}} · Capability Tools", { label }),
@@ -199,6 +209,7 @@ export default function ToolsSettingsPage() {
           const searchableText = [
             tool.name,
             tool.description,
+            translateDetail(tool.description),
             ...tool.aliases,
             hints.short_description,
             hints.when_to_use,
@@ -219,6 +230,7 @@ export default function ToolsSettingsPage() {
               parameter.name,
               parameter.type,
               parameter.description,
+              translateDetail(parameter.description),
               ...(parameter.enum ?? []),
             ]),
           ]
@@ -229,7 +241,7 @@ export default function ToolsSettingsPage() {
         }),
       }))
       .filter((section) => section.tools.length > 0);
-  }, [hintLanguage, localizedHints, query, sections]);
+  }, [hintLanguage, localizedHints, query, sections, translateDetail]);
 
   const toggleExpanded = (name: string) => {
     setExpanded((prev) => {
@@ -330,10 +342,7 @@ export default function ToolsSettingsPage() {
                     const isComingSoon = !!tool.coming_soon;
                     const isAvailable = tool.available !== false;
                     const availabilityCopy = !isAvailable
-                      ? toolAvailabilityCopy(
-                          tool.unavailable_reason,
-                          language === "zh" ? "zh" : "en",
-                        )
+                      ? toolAvailabilityCopy(tool.unavailable_reason, language)
                       : null;
                     const availability =
                       availabilityCopy && language !== "zh"
@@ -405,7 +414,7 @@ export default function ToolsSettingsPage() {
                                     : "text-[var(--muted-foreground)]"
                                 }`}
                               >
-                                {hints.short_description || tool.description}
+                                {hints.short_description || translateDetail(tool.description)}
                               </p>
                               {availability && !isComingSoon && (
                                 <p className="mt-1 text-[11.5px] leading-relaxed text-amber-700 dark:text-amber-300">
@@ -520,7 +529,7 @@ export default function ToolsSettingsPage() {
                                       </span>
                                       {p.description && (
                                         <span className="text-[12px] text-[var(--muted-foreground)]">
-                                          — {p.description}
+                                          — {translateDetail(p.description)}
                                         </span>
                                       )}
                                     </li>
